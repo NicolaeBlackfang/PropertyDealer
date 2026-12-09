@@ -1,1 +1,95 @@
-<!-- TODO: pages/index.ejs -->
+<%- include('../layouts/head') %>
+<%
+  const types = ["apartment", "house", "plot", "commercial"];
+  const services = (settings.services || []).slice(0, 3);
+%>
+
+<!-- Hero with search -->
+<section class="bg-gradient-to-br from-ink via-gray-900 to-brand-dark text-white">
+  <div class="container-page py-20 md:py-28">
+    <p class="text-sm uppercase tracking-[0.2em] text-teal-200">Property dealer</p>
+    <h1 class="mt-4 max-w-3xl font-display text-4xl leading-tight md:text-6xl">
+      <%= settings.heroTitle %>
+    </h1>
+    <p class="mt-5 max-w-xl text-gray-300 md:text-lg"><%= settings.tagline %></p>
+
+    <!-- BACKEND: GET /properties reads these query params -->
+    <form action="/properties" method="get"
+          class="mt-10 grid gap-3 rounded-2xl bg-white p-3 text-ink shadow-xl md:grid-cols-[1fr_1fr_1.4fr_auto]">
+      <label class="sr-only" for="hero-purpose">Buy or rent</label>
+      <select id="hero-purpose" name="purpose" class="field">
+        <option value="">Buy or rent</option>
+        <option value="sale">Buy</option>
+        <option value="rent">Rent</option>
+      </select>
+
+      <label class="sr-only" for="hero-type">Property type</label>
+      <select id="hero-type" name="type" class="field">
+        <option value="">Any type</option>
+        <% types.forEach((t) => { %>
+          <option value="<%= t %>" class="capitalize"><%= t[0].toUpperCase() + t.slice(1) %></option>
+        <% }) %>
+      </select>
+
+      <label class="sr-only" for="hero-location">Area</label>
+      <input id="hero-location" name="location" type="text" placeholder="Area, e.g. Gulshan" class="field" />
+
+      <button type="submit" class="btn-primary">Search</button>
+    </form>
+  </div>
+</section>
+
+<!-- Featured listings -->
+<section class="container-page py-16 md:py-20" data-reveal>
+  <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div>
+      <h2 class="section-title">Featured properties</h2>
+      <p class="mt-2 text-muted">Hand-picked listings available now</p>
+    </div>
+    <a href="/properties" class="text-sm font-medium text-brand hover:text-brand-dark">View all properties &rarr;</a>
+  </div>
+
+  <% if ((locals.featured || []).length) { %>
+    <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <% locals.featured.forEach((p) => { %>
+        <%- include('../partials/property-card', { property: p }) %>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p class="mt-10 rounded-xl border border-dashed border-gray-300 p-10 text-center text-muted">
+      New listings are coming soon.
+    </p>
+  <% } %>
+</section>
+
+<!-- Services teaser -->
+<section class="bg-gray-50 py-16 md:py-20" data-reveal>
+  <div class="container-page">
+    <h2 class="section-title">How we can help</h2>
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
+      <% services.forEach((s) => { %>
+        <div class="rounded-xl bg-white p-8 shadow-sm">
+          <h3 class="text-lg font-semibold"><%= s.title %></h3>
+          <p class="mt-3 text-sm leading-relaxed text-muted"><%= s.description %></p>
+        </div>
+      <% }) %>
+    </div>
+    <a href="/services" class="mt-8 inline-block text-sm font-medium text-brand hover:text-brand-dark">All services &rarr;</a>
+  </div>
+</section>
+
+<!-- Call to action -->
+<section class="container-page py-16" data-reveal>
+  <div class="flex flex-col items-start justify-between gap-6 rounded-2xl bg-ink p-8 text-white md:flex-row md:items-center md:p-12">
+    <div>
+      <h2 class="font-display text-2xl font-semibold md:text-3xl">Ready to find your next property?</h2>
+      <p class="mt-2 text-gray-300">Call or WhatsApp us and we will help you find the right option.</p>
+    </div>
+    <div class="flex gap-3">
+      <a href="tel:<%= settings.phone %>" class="btn-outline !border-white !text-white hover:!bg-white hover:!text-ink">Call us</a>
+      <a href="<%= whatsappLink('Hello, I want to find a property.') %>" target="_blank" rel="noopener" class="btn-primary">WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<%- include('../layouts/foot') %>

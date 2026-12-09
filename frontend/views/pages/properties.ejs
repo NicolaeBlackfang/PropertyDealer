@@ -1,1 +1,81 @@
-<!-- TODO: pages/properties.ejs -->
+<%- include('../layouts/head', {
+  pageTitle: 'Properties',
+  pageDescription: 'Browse apartments, houses, plots, and commercial properties for sale and rent.'
+}) %>
+<%
+  const list = locals.properties || [];
+  const f = locals.filters || {};
+  const types = ["apartment", "house", "plot", "commercial"];
+%>
+
+<section class="container-page py-12 md:py-16">
+  <h1 class="section-title">Properties</h1>
+  <p class="mt-2 text-muted"><%= locals.total ?? list.length %> properties found</p>
+
+  <!-- BACKEND: this is a plain GET form. The server filters the list from query params:
+       purpose, type, location (contains, case-insensitive), min, max (price in BDT). -->
+  <form action="/properties" method="get" data-filter-form
+        class="mt-8 grid gap-3 rounded-xl border border-gray-200 p-4 sm:grid-cols-2 lg:grid-cols-12">
+    <div class="lg:col-span-2">
+      <label class="label" for="f-purpose">Buy or rent</label>
+      <select id="f-purpose" name="purpose" class="field">
+        <option value="">All</option>
+        <option value="sale" <%= f.purpose === 'sale' ? 'selected' : '' %>>For sale</option>
+        <option value="rent" <%= f.purpose === 'rent' ? 'selected' : '' %>>For rent</option>
+      </select>
+    </div>
+
+    <div class="lg:col-span-2">
+      <label class="label" for="f-type">Type</label>
+      <select id="f-type" name="type" class="field">
+        <option value="">All types</option>
+        <% types.forEach((t) => { %>
+          <option value="<%= t %>" <%= f.type === t ? 'selected' : '' %>><%= t[0].toUpperCase() + t.slice(1) %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="lg:col-span-3">
+      <label class="label" for="f-location">Area</label>
+      <input id="f-location" name="location" type="text" value="<%= f.location || '' %>" placeholder="e.g. Gazipur" class="field" />
+    </div>
+
+    <div class="lg:col-span-2">
+      <label class="label" for="f-min">Min price (৳)</label>
+      <input id="f-min" name="min" type="number" min="0" step="10000" value="<%= f.min || '' %>" class="field" />
+    </div>
+
+    <div class="lg:col-span-2">
+      <label class="label" for="f-max">Max price (৳)</label>
+      <input id="f-max" name="max" type="number" min="0" step="10000" value="<%= f.max || '' %>" class="field" />
+    </div>
+
+    <div class="flex items-end gap-3 lg:col-span-1">
+      <button type="submit" class="btn-primary w-full">Apply</button>
+    </div>
+  </form>
+
+  <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    <% if (list.length) { %>
+      <% list.forEach((p) => { %>
+        <%- include('../partials/property-card', { property: p }) %>
+      <% }) %>
+    <% } else { %>
+      <div class="col-span-full rounded-xl border border-dashed border-gray-300 p-12 text-center text-muted">
+        No properties match your search.
+        <a href="/properties" class="font-medium text-brand underline">Clear filters</a>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- BACKEND: pass pagination = { page, totalPages, prevUrl, nextUrl } with the same query params -->
+  <% if (locals.pagination) { %>
+    <nav class="mt-12 flex items-center justify-center gap-4 text-sm" aria-label="Pagination">
+      <% if (pagination.prevUrl) { %><a href="<%= pagination.prevUrl %>" class="btn-outline">&larr; Previous</a><% } %>
+      <span class="text-muted">Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+      <% if (pagination.nextUrl) { %><a href="<%= pagination.nextUrl %>" class="btn-outline">Next &rarr;</a><% } %>
+    </nav>
+  <% } %>
+</section>
+
+<%- include('../layouts/foot') %>

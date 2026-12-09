@@ -1,1 +1,49 @@
-<!-- TODO: pages/contact.ejs -->
+<%- include('../layouts/head', {
+  pageTitle: 'Contact',
+  pageDescription: 'Contact us by phone, WhatsApp, email, or the inquiry form.'
+}) %>
+
+<section class="container-page py-12 md:py-16">
+  <h1 class="section-title">Contact us</h1>
+  <p class="mt-2 max-w-xl text-muted">Send us your requirements and we will get back to you. For the fastest reply, message us on WhatsApp.</p>
+
+  <div class="mt-12 grid gap-12 lg:grid-cols-2">
+    <div class="space-y-8">
+      <dl class="space-y-6">
+        <div>
+          <dt class="text-sm font-medium text-muted">Phone</dt>
+          <dd class="mt-1 text-lg"><a class="hover:text-brand" href="tel:<%= settings.phone %>"><%= settings.phone %></a></dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-muted">WhatsApp</dt>
+          <dd class="mt-1 text-lg">
+            <a class="text-brand hover:text-brand-dark" href="<%= whatsappLink('Hello, I want to ask about a property.') %>" target="_blank" rel="noopener">Chat on WhatsApp</a>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-muted">Email</dt>
+          <dd class="mt-1 text-lg"><a class="hover:text-brand" href="mailto:<%= settings.email %>"><%= settings.email %></a></dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-muted">Office</dt>
+          <dd class="mt-1 text-lg"><%= settings.address %></dd>
+        </div>
+      </dl>
+
+      <% if (settings.googleMapsEmbedUrl) { %>
+        <iframe src="<%= settings.googleMapsEmbedUrl %>" title="Office location" loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                class="h-72 w-full rounded-xl border-0"></iframe>
+      <% } %>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 p-6 md:p-8">
+      <h2 class="text-xl font-semibold">Send a message</h2>
+      <div class="mt-6">
+        <%- include('../partials/inquiry-form') %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../layouts/foot') %>

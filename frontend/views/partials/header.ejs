@@ -1,1 +1,49 @@
-<!-- TODO: partials/header.ejs -->
+<%
+  /* Reads locals.currentPath, set by middleware in the backend (see contract below). */
+  const currentPath = locals.currentPath || "/";
+  const navLinks = [
+    { href: "/", label: "Home" },
+    { href: "/properties", label: "Properties" },
+    { href: "/services", label: "Services" },
+    { href: "/about", label: "About" },
+    { href: "/contact", label: "Contact" },
+  ];
+  const isActive = (href) => (href === "/" ? currentPath === "/" : currentPath.startsWith(href));
+%>
+<header class="sticky top-0 z-40 border-b border-gray-100 bg-white/95 backdrop-blur" x-data="{ open: false }">
+  <div class="container-page flex h-16 items-center justify-between">
+    <a href="/" class="font-display text-lg font-semibold text-ink sm:text-xl"><%= settings.siteName %></a>
+
+    <nav class="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="Main navigation">
+      <% navLinks.forEach((link) => { %>
+        <a href="<%= link.href %>"
+           class="text-sm transition <%= isActive(link.href) ? 'font-medium text-brand' : 'text-gray-600 hover:text-ink' %>"
+           <%= isActive(link.href) ? 'aria-current="page"' : '' %>><%= link.label %></a>
+      <% }) %>
+    </nav>
+
+    <div class="flex items-center gap-4">
+      <a href="tel:<%= settings.phone %>" class="hidden text-sm font-medium text-ink xl:inline"><%= settings.phone %></a>
+      <button type="button"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink lg:hidden"
+              @click="open = !open" :aria-expanded="open.toString()" aria-controls="mobile-menu" aria-label="Toggle menu">
+        <svg x-show="!open" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg x-show="open" x-cloak class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" x-show="open" x-cloak x-transition class="border-t border-gray-100 lg:hidden">
+    <nav class="container-page flex flex-col py-2" aria-label="Mobile navigation">
+      <% navLinks.forEach((link) => { %>
+        <a href="<%= link.href %>" @click="open = false"
+           class="border-b border-gray-50 py-3 text-base last:border-0 <%= isActive(link.href) ? 'font-medium text-brand' : 'text-gray-700' %>"><%= link.label %></a>
+      <% }) %>
+      <a href="tel:<%= settings.phone %>" class="py-3 text-base font-medium text-ink">Call <%= settings.phone %></a>
+    </nav>
+  </div>
+</header>

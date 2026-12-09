@@ -1,0 +1,37 @@
+<%
+  /* Optional locals: propertySlug (pre-fills the listing), csrfToken (if backend uses CSRF). */
+%>
+<form action="/contact" method="post" data-inquiry-form novalidate class="space-y-4">
+  <input type="hidden" name="propertySlug" value="<%= locals.propertySlug || '' %>" />
+  <% if (locals.csrfToken) { %>
+    <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>" />
+  <% } %>
+
+  <div>
+    <label class="label" for="inq-name">Full name</label>
+    <input id="inq-name" name="name" type="text" autocomplete="name" class="field" required />
+    <p class="error-text" data-error-for="name" hidden></p>
+  </div>
+
+  <div>
+    <label class="label" for="inq-phone">Phone (WhatsApp preferred)</label>
+    <input id="inq-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
+           placeholder="01XXXXXXXXX" class="field" required />
+    <p class="error-text" data-error-for="phone" hidden></p>
+  </div>
+
+  <div>
+    <label class="label" for="inq-email">Email <span class="font-normal text-muted">(optional)</span></label>
+    <input id="inq-email" name="email" type="email" autocomplete="email" class="field" />
+    <p class="error-text" data-error-for="email" hidden></p>
+  </div>
+
+  <div>
+    <label class="label" for="inq-message">Message</label>
+    <textarea id="inq-message" name="message" rows="4" class="field resize-y" required></textarea>
+    <p class="error-text" data-error-for="message" hidden></p>
+  </div>
+
+  <button type="submit" class="btn-primary w-full">Send inquiry</button>
+  <p data-form-status role="status" aria-live="polite" class="min-h-[1.25rem] text-sm"></p>
+</form>
