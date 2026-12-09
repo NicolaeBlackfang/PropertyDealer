@@ -1,0 +1,36 @@
+[
+  {
+    "id": 1,
+    "slug": "modern-flat-gulshan",
+    "title": "Modern 3 Bedroom Flat",
+    "type": "apartment",
+    "purpose": "sale",
+    "price": 8500000,
+    "currency": "BDT",
+    "areaSqft": 1450,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "location": "Gulshan, Dhaka",
+    "status": "available",
+    "featured": true,
+    "images": ["/img/properties/demo-1.jpg"],
+    "description": "Demo listing. Replace with real content."
+  },
+  {
+    "id": 2,
+    "slug": "residential-plot-gazipur",
+    "title": "Residential Plot",
+    "type": "plot",
+    "purpose": "sale",
+    "price": 3200000,
+    "currency": "BDT",
+    "areaSqft": 2400,
+    "bedrooms": null,
+    "bathrooms": null,
+    "location": "Gazipur",
+    "status": "available",
+    "featured": false,
+    "images": ["/img/properties/demo-2.jpg"],
+    "description": "Demo listing. Replace with real content."
+  }
+]

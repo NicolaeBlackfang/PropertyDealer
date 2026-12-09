@@ -1,0 +1,21 @@
+{
+  "name": "property-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Property dealer website (frontend by UI team, backend by API team)",
+  "scripts": {
+    "css:build": "tailwindcss -c frontend/tailwind.config.js -i frontend/src/input.css -o frontend/public/css/styles.css --minify",
+    "css:watch": "tailwindcss -c frontend/tailwind.config.js -i frontend/src/input.css -o frontend/public/css/styles.css --watch",
+    "vendor:alpine": "mkdir -p frontend/public/js/vendor && cp node_modules/alpinejs/dist/cdn.min.js frontend/public/js/vendor/alpine.min.js",
+    "setup": "npm run vendor:alpine && npm run css:build",
+    "format": "prettier --write \"frontend/**/*.{js,css,ejs,json,md}\"",
+    "format:check": "prettier --check \"frontend/**/*.{js,css,ejs,json,md}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "tailwindcss": "^3.4.19"
+  },
+  "dependencies": {
+    "alpinejs": "^3.17.6"
+  }
+}
