@@ -1,0 +1,107 @@
+<%- include('./layouts/head', { pageTitle: 'Site settings' }) %>
+<%
+  /* BACKEND: settings is the same object the public pages read (see BACKEND-HANDOFF.md).
+     Services are sent as services[0][title], services[0][description], and so on.
+     Parse with qs (extended), which Express does by default with extended: true. */
+  const base = locals.adminBase || "";
+  const s = locals.settings || settings;
+  const services = (s.services || []).map((x) => ({ title: x.title || "", description: x.description || "" }));
+%>
+
+<h1 class="section-title">Site settings</h1>
+<p class="mt-1 text-sm text-muted">These details appear on every page of the website.</p>
+
+<form method="post" action="<%= base %>/settings" class="mt-8 grid gap-8 lg:grid-cols-3">
+  <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>" />
+
+  <div class="space-y-6 lg:col-span-2">
+    <section class="rounded-xl border border-gray-200 bg-white p-6 space-y-5">
+      <h2 class="text-lg font-semibold">Business</h2>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label class="label" for="siteName">Company name</label>
+          <input id="siteName" name="siteName" type="text" required maxlength="80" value="<%= s.siteName || '' %>" class="field" />
+        </div>
+        <div>
+          <label class="label" for="siteUrl">Website address</label>
+          <input id="siteUrl" name="siteUrl" type="url" value="<%= s.siteUrl || '' %>" class="field" />
+        </div>
+      </div>
+
+      <div>
+        <label class="label" for="tagline">Tagline</label>
+        <input id="tagline" name="tagline" type="text" maxlength="160" value="<%= s.tagline || '' %>" class="field" />
+      </div>
+
+      <div>
+        <label class="label" for="heroTitle">Home page headline</label>
+        <input id="heroTitle" name="heroTitle" type="text" maxlength="120" value="<%= s.heroTitle || '' %>" class="field" />
+      </div>
+
+      <div>
+        <label class="label" for="aboutText">About text</label>
+        <textarea id="aboutText" name="aboutText" rows="8" class="field resize-y"><%= s.aboutText || '' %></textarea>
+        <p class="mt-1 text-xs text-muted">Leave a blank line between paragraphs.</p>
+      </div>
+    </section>
+
+    <section x-data="repeater" data-existing="<%= JSON.stringify(services) %>"
+             class="rounded-xl border border-gray-200 bg-white p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold">Services</h2>
+        <button type="button" @click="add()" class="btn-outline !min-h-[36px] !py-1.5 text-sm">Add service</button>
+      </div>
+
+      <template x-for="(svc, i) in items" :key="i">
+        <div class="space-y-3 rounded-lg border border-gray-200 p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs uppercase tracking-wide text-muted" x-text="'Service ' + (i + 1)"></span>
+            <button type="button" @click="remove(i)" class="text-sm font-medium text-red-600 hover:text-red-800">Remove</button>
+          </div>
+          <input type="text" :name="'services[' + i + '][title]'" x-model="svc.title"
+                 placeholder="Title, e.g. Buying" class="field" />
+          <textarea :name="'services[' + i + '][description]'" x-model="svc.description" rows="2"
+                    placeholder="One or two sentences" class="field resize-y"></textarea>
+        </div>
+      </template>
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <section class="rounded-xl border border-gray-200 bg-white p-6 space-y-5">
+      <h2 class="text-lg font-semibold">Contact</h2>
+
+      <div>
+        <label class="label" for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" value="<%= s.phone || '' %>" class="field" />
+      </div>
+      <div>
+        <label class="label" for="whatsappNumber">WhatsApp number</label>
+        <input id="whatsappNumber" name="whatsappNumber" type="tel" placeholder="8801XXXXXXXXX"
+               value="<%= s.whatsappNumber || '' %>" class="field" />
+        <p class="mt-1 text-xs text-muted">Country code first, no + or spaces.</p>
+      </div>
+      <div>
+        <label class="label" for="email">Email</label>
+        <input id="email" name="email" type="email" value="<%= s.email || '' %>" class="field" />
+      </div>
+      <div>
+        <label class="label" for="address">Office address</label>
+        <textarea id="address" name="address" rows="3" class="field resize-y"><%= s.address || '' %></textarea>
+      </div>
+      <div>
+        <label class="label" for="googleMapsEmbedUrl">Office map embed URL</label>
+        <input id="googleMapsEmbedUrl" name="googleMapsEmbedUrl" type="url" value="<%= s.googleMapsEmbedUrl || '' %>" class="field" />
+      </div>
+      <div>
+        <label class="label" for="logoUrl">Logo URL</label>
+        <input id="logoUrl" name="logoUrl" type="url" value="<%= s.logoUrl || '' %>" class="field" />
+      </div>
+    </section>
+
+    <button type="submit" class="btn-primary w-full">Save settings</button>
+  </aside>
+</form>
+
+<%- include('./layouts/foot') %>

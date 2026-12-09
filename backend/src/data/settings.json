@@ -1,0 +1,31 @@
+{
+  "siteName": "Property Dealer",
+  "siteUrl": "http://localhost:3000",
+  "tagline": "Trusted property dealing in Dhaka and Gazipur since 2010.",
+  "heroTitle": "Find a place you'll be proud to call home",
+  "phone": "+8801873224849",
+  "whatsappNumber": "8801873224849",
+  "email": "sajidasim@gmail.com",
+  "address": "Demo Office, Gazipur, Dhaka, Bangladesh",
+  "logoUrl": "",
+  "googleMapsEmbedUrl": "",
+  "aboutText": "We are a licensed property dealing company helping families and investors buy, sell, and rent homes.\n\nOur team handles every step, from site visits and paperwork to a smooth handover.\n\nReplace this text with the client's real story.",
+  "services": [
+    {
+      "title": "Buying",
+      "description": "Find residential and commercial properties that fit your budget and location."
+    },
+    {
+      "title": "Selling",
+      "description": "Get your property listed, marketed to the right buyers, and sold at a fair price."
+    },
+    {
+      "title": "Renting",
+      "description": "Find tenants or flats for rent with verified listings and clear terms."
+    },
+    {
+      "title": "Consultation",
+      "description": "Get honest advice on property value, documents, and investment decisions."
+    }
+  ]
+}

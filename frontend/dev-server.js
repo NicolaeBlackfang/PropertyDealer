@@ -3,7 +3,7 @@
 // Delete this file (and the express/ejs dev dependencies) once the backend is live.
 const path = require("path");
 const express = require("express");
-const { formatPrice, formatArea, whatsappLink } = require("./src/helpers");
+const { formatPrice, formatArea, whatsappLink, normalizeImages, coverImage } = require("./src/helpers");
 const settings = require("./src/mock/settings.json");
 const allProperties = require("./src/mock/properties.json");
 
@@ -21,6 +21,8 @@ app.locals.settings = settings;
 app.locals.formatPrice = formatPrice;
 app.locals.formatArea = formatArea;
 app.locals.whatsappLink = (text) => whatsappLink(settings.whatsappNumber, text);
+app.locals.normalizeImages = normalizeImages;
+app.locals.coverImage = coverImage;
 
 app.use((req, res, next) => {
   res.locals.currentPath = req.path;

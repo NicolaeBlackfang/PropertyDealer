@@ -1,0 +1,65 @@
+<%- include('../layouts/head', { pageTitle: 'Listings' }) %>
+<%
+  const base = locals.adminBase || "";
+  const list = locals.properties || [];
+%>
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="section-title">Listings</h1>
+    <p class="mt-1 text-sm text-muted"><%= list.length %> total</p>
+  </div>
+  <a href="<%= base %>/listings/new" class="btn-primary">Add listing</a>
+</div>
+
+<!-- BACKEND: properties[] with images (normalized with normalizeImages), newest first.
+     coverImage() picks the first image. -->
+<div class="mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white">
+  <table class="min-w-full divide-y divide-gray-200 text-sm">
+    <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-muted">
+      <tr>
+        <th class="px-4 py-3">Photo</th>
+        <th class="px-4 py-3">Title</th>
+        <th class="px-4 py-3">Type</th>
+        <th class="px-4 py-3">Price</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      <% list.forEach((p) => { %>
+        <tr>
+          <td class="px-4 py-3">
+            <img src="<%= coverImage(p.images) %>" alt="" width="64" height="48" loading="lazy"
+                 class="h-12 w-16 rounded object-cover" />
+          </td>
+          <td class="px-4 py-3">
+            <p class="font-medium"><%= p.title %></p>
+            <p class="text-xs text-muted"><%= p.location %></p>
+          </td>
+          <td class="px-4 py-3 capitalize"><%= p.type %> &middot; <%= p.purpose %></td>
+          <td class="px-4 py-3"><%= formatPrice(p.price, p.purpose) %></td>
+          <td class="px-4 py-3">
+            <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs capitalize"><%= p.status %></span>
+          </td>
+          <td class="px-4 py-3">
+            <div class="flex items-center justify-end gap-4">
+              <a href="<%= base %>/listings/<%= p.id %>/edit" class="font-medium text-brand hover:text-brand-dark">Edit</a>
+              <!-- BACKEND: POST deletes the listing, its images, and the Cloudinary files -->
+              <form method="post" action="<%= base %>/listings/<%= p.id %>/delete"
+                    data-confirm="Delete this listing and all its photos? This cannot be undone.">
+                <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>" />
+                <button type="submit" class="font-medium text-red-600 hover:text-red-800">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% if (!list.length) { %>
+    <p class="p-8 text-center text-muted">No listings yet.</p>
+  <% } %>
+</div>
+
+<%- include('../layouts/foot') %>

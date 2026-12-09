@@ -26,4 +26,28 @@ function whatsappLink(number, text = "") {
   return `https://wa.me/${digits}${query}`;
 }
 
-module.exports = { formatPrice, formatArea, whatsappLink };
+/**
+ * Accepts strings or { url, thumbUrl, alt } objects and returns a clean array.
+ * BACKEND: send objects with url and thumbUrl. Strings are accepted for compatibility.
+ */
+function normalizeImages(images, fallbackAlt = "") {
+  const list = Array.isArray(images) ? images : images ? [images] : [];
+  return list
+    .map((img) =>
+      typeof img === "string"
+        ? { url: img, thumb: img, alt: fallbackAlt }
+        : {
+          url: img.url,
+          thumb: img.thumbUrl || img.url,
+          alt: img.alt || fallbackAlt,
+        }
+    )
+    .filter((img) => img.url);
+}
+
+/** The first image is the cover. The admin controls the order. */
+function coverImage(images) {
+  return normalizeImages(images)[0]?.url || "/img/placeholder.svg";
+}
+
+module.exports = { formatPrice, formatArea, whatsappLink, normalizeImages, coverImage };

@@ -1,11 +1,12 @@
 // Image slider for the property detail page (Alpine.js component).
-// BACKEND: image URLs come from property.images[] (see BACKEND-HANDOFF.md).
-// Usage in EJS: <div x-data="gallery" data-images='["url1","url2"]'>
+// Supports buttons, thumbnails, keyboard arrows, and touch swipe.
+// BACKEND: data-images is a JSON array of { url, thumb, alt }, set by normalizeImages().
 document.addEventListener("alpine:init", function () {
   Alpine.data("gallery", function () {
     return {
       images: [],
       index: 0,
+      startX: null,
 
       init() {
         try {
@@ -23,6 +24,15 @@ document.addEventListener("alpine:init", function () {
       },
       go(i) {
         this.index = i;
+      },
+      touchStart(e) {
+        this.startX = e.touches[0].clientX;
+      },
+      touchEnd(e) {
+        if (this.startX === null) return;
+        const dx = e.changedTouches[0].clientX - this.startX;
+        if (Math.abs(dx) > 40) dx < 0 ? this.next() : this.prev();
+        this.startX = null;
       },
     };
   });

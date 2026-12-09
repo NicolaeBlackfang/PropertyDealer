@@ -1,0 +1,47 @@
+<%
+  /* BACKEND: pass adminBase (e.g. "/k7x-portal-93") and currentPath on every admin render.
+     showNav: false hides the navigation (used on the login page). */
+  const base = locals.adminBase || "";
+  const showNav = locals.showNav !== false;
+  const current = locals.currentPath || "";
+  const navItems = [
+    { href: base + "/listings", label: "Listings" },
+    { href: base + "/listings/new", label: "Add listing" },
+    { href: base + "/inquiries", label: "Inquiries" },
+    { href: base + "/settings", label: "Site settings" },
+  ];
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title><%= locals.pageTitle ? locals.pageTitle + " | Admin" : "Admin" %></title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-gray-50 font-sans text-ink antialiased">
+
+<% if (showNav) { %>
+  <header class="border-b border-gray-200 bg-white">
+    <div class="container-page flex flex-wrap items-center justify-between gap-4 py-4">
+      <a href="<%= base %>/listings" class="font-display text-lg font-semibold">Admin</a>
+      <nav class="flex flex-wrap gap-5 text-sm" aria-label="Admin navigation">
+        <% navItems.forEach((item) => { %>
+          <a href="<%= item.href %>"
+             class="<%= current.startsWith(item.href) ? 'font-medium text-brand' : 'text-gray-600 hover:text-ink' %>"><%= item.label %></a>
+        <% }) %>
+      </nav>
+      <!-- BACKEND: POST logout destroys the session -->
+      <form method="post" action="<%= base %>/logout">
+        <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>" />
+        <button type="submit" class="text-sm text-muted hover:text-ink">Log out</button>
+      </form>
+    </div>
+  </header>
+<% } %>
+
+<main class="container-page py-8">
+  <% if (locals.flash) { %>
+    <p role="status" class="mb-6 rounded-md px-4 py-3 text-sm <%= locals.flash.type === 'error' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' %>"><%= locals.flash.text %></p>
+  <% } %>

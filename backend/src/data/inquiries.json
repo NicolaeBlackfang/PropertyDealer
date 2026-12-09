@@ -1,0 +1,21 @@
+[
+  {
+    "id": "inq_1796844657384",
+    "name": "Test User",
+    "phone": "01712345678",
+    "email": "",
+    "message": "I want to know more about this property.",
+    "propertySlug": "modern-flat-gulshan",
+    "createdAt": "2026-12-09T19:30:57.384Z"
+  },
+  {
+    "id": "inq_mxgkh3pj_0dff9888",
+    "name": "Test User",
+    "phone": "01712345678",
+    "email": "",
+    "message": "Hello there this is a test message",
+    "propertySlug": "modern-flat-gulshan",
+    "status": "new",
+    "createdAt": "2026-12-09T20:14:36.295Z"
+  }
+]

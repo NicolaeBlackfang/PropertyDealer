@@ -1,0 +1,165 @@
+<%- include('../layouts/head', { pageTitle: (locals.property ? 'Edit listing' : 'Add listing') }) %>
+<%
+  const base = locals.adminBase || "";
+  const p = locals.property || {};
+  const errors = locals.errors || {};
+  const action = locals.formAction || (base + "/listings");
+  const isEdit = Boolean(p && p.id);
+  const photos = (Array.isArray(p.images) ? p.images : []).map((img, i) => ({
+    id: String(img.id || img._id || i),
+    url: img.url || img.src || '',
+    thumb: img.thumbUrl || img.thumb || img.url || img.src || '',
+    alt: img.alt || ''
+  }));
+  const val = (k, fallback='') => (p[k] !== undefined && p[k] !== null ? p[k] : fallback);
+%>
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="section-title"><%= isEdit ? 'Edit listing' : 'Add listing' %></h1>
+    <p class="mt-1 text-sm text-muted"><%= isEdit ? 'Update property details and photos.' : 'Create a new property listing.' %></p>
+  </div>
+  <a href="<%= base %>/listings" class="btn-outline">Back to listings</a>
+</div>
+
+<form method="post" action="<%= action %>" enctype="multipart/form-data" class="mt-8 grid gap-8 lg:grid-cols-3">
+  <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>" />
+
+  <div class="space-y-6 lg:col-span-2">
+    <section class="rounded-xl border border-gray-200 bg-white p-6 space-y-5">
+      <h2 class="text-lg font-semibold">Details</h2>
+
+      <div>
+        <label class="label" for="title">Title</label>
+        <input id="title" name="title" type="text" required maxlength="120" value="<%= val('title') %>" class="field" />
+        <% if (errors.title) { %><p class="error-text"><%= errors.title %></p><% } %>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label class="label" for="type">Type</label>
+          <select id="type" name="type" class="field">
+            <% ['apartment','house','plot','commercial'].forEach((t) => { %>
+              <option value="<%= t %>" <%= val('type') === t ? 'selected' : '' %>><%= t[0].toUpperCase() + t.slice(1) %></option>
+            <% }) %>
+          </select>
+          <% if (errors.type) { %><p class="error-text"><%= errors.type %></p><% } %>
+        </div>
+        <div>
+          <label class="label" for="purpose">Purpose</label>
+          <select id="purpose" name="purpose" class="field">
+            <option value="sale" <%= val('purpose','sale') === 'sale' ? 'selected' : '' %>>For sale</option>
+            <option value="rent" <%= val('purpose') === 'rent' ? 'selected' : '' %>>For rent</option>
+          </select>
+          <% if (errors.purpose) { %><p class="error-text"><%= errors.purpose %></p><% } %>
+        </div>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label class="label" for="price">Price (BDT)</label>
+          <input id="price" name="price" type="number" min="0" step="1" required value="<%= val('price') %>" class="field" />
+          <% if (errors.price) { %><p class="error-text"><%= errors.price %></p><% } %>
+        </div>
+        <div>
+          <label class="label" for="location">Location</label>
+          <input id="location" name="location" type="text" required maxlength="120" value="<%= val('location') %>" class="field" />
+          <% if (errors.location) { %><p class="error-text"><%= errors.location %></p><% } %>
+        </div>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-3">
+        <div>
+          <label class="label" for="areaSqft">Area (sq ft)</label>
+          <input id="areaSqft" name="areaSqft" type="number" min="0" step="1" value="<%= val('areaSqft','') %>" class="field" />
+        </div>
+        <div>
+          <label class="label" for="bedrooms">Bedrooms</label>
+          <input id="bedrooms" name="bedrooms" type="number" min="0" step="1" value="<%= val('bedrooms','') %>" class="field" />
+        </div>
+        <div>
+          <label class="label" for="bathrooms">Bathrooms</label>
+          <input id="bathrooms" name="bathrooms" type="number" min="0" step="1" value="<%= val('bathrooms','') %>" class="field" />
+        </div>
+      </div>
+
+      <div>
+        <label class="label" for="description">Description</label>
+        <textarea id="description" name="description" rows="7" class="field resize-y"><%= val('description') %></textarea>
+        <% if (errors.description) { %><p class="error-text"><%= errors.description %></p><% } %>
+      </div>
+
+      <div>
+        <label class="label" for="mapEmbedUrl">Map embed URL <span class="font-normal text-muted">(optional)</span></label>
+        <input id="mapEmbedUrl" name="mapEmbedUrl" type="url" value="<%= val('mapEmbedUrl','') %>" class="field" />
+        <% if (errors.mapEmbedUrl) { %><p class="error-text"><%= errors.mapEmbedUrl %></p><% } %>
+      </div>
+    </section>
+
+    <section class="rounded-xl border border-gray-200 bg-white p-6 space-y-5" x-data="imageSorter" data-existing="<%= JSON.stringify(photos) %>">
+      <div>
+        <h2 class="text-lg font-semibold">Photos</h2>
+        <p class="mt-1 text-sm text-muted">First photo is the cover. Drag or use arrows to reorder.</p>
+      </div>
+
+      <input type="hidden" name="imageOrder" :value="order" />
+      <input type="hidden" name="removeImages" :value="removedIds" />
+
+      <div class="space-y-3" x-show="items.length" x-cloak>
+        <template x-for="(img, i) in items" :key="img.id">
+          <div class="flex items-center gap-3 rounded-lg border border-gray-200 p-3"
+               draggable="true"
+               @dragstart="dragStart($event, i)"
+               @dragover.prevent
+               @drop.prevent="drop(i)">
+            <img :src="img.thumb || img.url" alt="" class="h-16 w-20 rounded object-cover bg-gray-100" />
+            <div class="min-w-0 flex-1">
+              <label class="block text-xs font-medium text-muted mb-1" :for="'alt-'+img.id">Alt text</label>
+              <input :id="'alt-'+img.id" type="text" :name="'alt[' + img.id + ']'" x-model="img.alt" class="field !min-h-[38px] !py-1.5" placeholder="Photo description" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" class="btn-outline !min-h-[36px] !px-3 !py-1" @click="move(i, i-1)" aria-label="Move up">&#8593;</button>
+              <button type="button" class="btn-outline !min-h-[36px] !px-3 !py-1" @click="move(i, i+1)" aria-label="Move down">&#8595;</button>
+              <button type="button" class="text-sm font-medium text-red-600 hover:text-red-800 px-2" @click="remove(i)">Remove</button>
+            </div>
+          </div>
+        </template>
+      </div>
+      <p x-show="!items.length" class="text-sm text-muted">No photos yet.</p>
+
+      <div>
+        <label class="label" for="newImages">Add photos</label>
+        <input id="newImages" name="newImages" type="file" accept="image/*" multiple class="block w-full text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-brand file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-brand-dark" />
+        <p class="mt-1 text-xs text-muted">JPG, PNG, WebP, GIF, or AVIF. Uploaded photos are appended after existing ones.</p>
+        <% if (errors.newImages) { %><p class="error-text"><%= errors.newImages %></p><% } %>
+      </div>
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <section class="rounded-xl border border-gray-200 bg-white p-6 space-y-5">
+      <h2 class="text-lg font-semibold">Publish</h2>
+
+      <div>
+        <label class="label" for="status">Status</label>
+        <select id="status" name="status" class="field">
+          <% ['available','sold','rented','hidden'].forEach((s) => { %>
+            <option value="<%= s %>" <%= val('status','available') === s ? 'selected' : '' %>><%= s[0].toUpperCase() + s.slice(1) %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <label class="flex items-center gap-3 text-sm">
+        <input type="checkbox" name="featured" value="1" class="h-4 w-4 rounded border-gray-300 text-brand focus:ring-brand" <%= p.featured ? 'checked' : '' %> />
+        <span>Featured on home page</span>
+      </label>
+
+      <button type="submit" class="btn-primary w-full"><%= isEdit ? 'Save changes' : 'Create listing' %></button>
+      <% if (isEdit) { %>
+        <a href="/properties/<%= p.slug %>" target="_blank" rel="noopener" class="btn-outline w-full">View public page</a>
+      <% } %>
+    </section>
+  </aside>
+</form>
+
+<%- include('../layouts/foot') %>

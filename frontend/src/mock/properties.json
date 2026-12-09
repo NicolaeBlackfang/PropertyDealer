@@ -13,7 +13,13 @@
     "location": "Gulshan, Dhaka",
     "status": "available",
     "featured": true,
-    "images": ["/img/properties/demo-1.jpg"],
+    "images": [
+      {
+        "url": "/img/placeholder.svg",
+        "thumbUrl": "/img/placeholder.svg",
+        "alt": "Demo photo"
+      }
+    ],
     "description": "Demo listing. Replace with real content."
   },
   {
@@ -30,7 +36,11 @@
     "location": "Gazipur",
     "status": "available",
     "featured": false,
-    "images": ["/img/properties/demo-2.jpg"],
+    "images": {
+      "url": "/img/placeholder.svg",
+      "thumbUrl": "/img/placeholder.svg",
+      "alt": "Demo photo 2"
+    },
     "description": "Demo listing. Replace with real content."
   }
 ]

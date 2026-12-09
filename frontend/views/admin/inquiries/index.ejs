@@ -1,0 +1,66 @@
+<%- include('../layouts/head', { pageTitle: 'Inquiries' }) %>
+<%
+  /* BACKEND: inquiries[] with id, name, phone, email, message, status (new | contacted | closed),
+     createdAt, propertyTitle, propertySlug (empty for general contact). Newest first. */
+  const base = locals.adminBase || "";
+  const list = locals.inquiries || [];
+  const statuses = ["new", "contacted", "closed"];
+%>
+
+<h1 class="section-title">Inquiries</h1>
+<p class="mt-1 text-sm text-muted"><%= list.length %> total</p>
+
+<div class="mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white">
+  <table class="min-w-full divide-y divide-gray-200 text-sm">
+    <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-muted">
+      <tr>
+        <th class="px-4 py-3">Received</th>
+        <th class="px-4 py-3">Name</th>
+        <th class="px-4 py-3">Contact</th>
+        <th class="px-4 py-3">Property</th>
+        <th class="px-4 py-3">Message</th>
+        <th class="px-4 py-3">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100 align-top">
+      <% list.forEach((i) => { %>
+        <tr>
+          <td class="whitespace-nowrap px-4 py-3 text-muted">
+            <%= new Date(i.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) %>
+          </td>
+          <td class="px-4 py-3 font-medium"><%= i.name %></td>
+          <td class="px-4 py-3">
+            <a class="text-brand hover:text-brand-dark" href="tel:<%= i.phone %>"><%= i.phone %></a>
+            <% if (i.email) { %>
+              <p class="text-xs text-muted"><%= i.email %></p>
+            <% } %>
+          </td>
+          <td class="px-4 py-3">
+            <% if (i.propertySlug) { %>
+              <a href="/properties/<%= i.propertySlug %>" target="_blank" rel="noopener" class="hover:text-brand"><%= i.propertyTitle %></a>
+            <% } else { %>
+              <span class="text-muted">General</span>
+            <% } %>
+          </td>
+          <td class="max-w-xs px-4 py-3 text-gray-700"><p class="line-clamp-3"><%= i.message %></p></td>
+          <td class="px-4 py-3">
+            <!-- BACKEND: POST saves the status. The form auto-submits on change (admin.js). -->
+            <form method="post" action="<%= base %>/inquiries/<%= i.id %>/status">
+              <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>" />
+              <select name="status" data-autosubmit aria-label="Inquiry status" class="field !min-h-[36px] !py-1 text-sm">
+                <% statuses.forEach((s) => { %>
+                  <option value="<%= s %>" <%= i.status === s ? 'selected' : '' %> class="capitalize"><%= s %></option>
+                <% }) %>
+              </select>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% if (!list.length) { %>
+    <p class="p-8 text-center text-muted">No inquiries yet.</p>
+  <% } %>
+</div>
+
+<%- include('../layouts/foot') %>

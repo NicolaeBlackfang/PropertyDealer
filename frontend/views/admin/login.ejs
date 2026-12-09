@@ -1,0 +1,30 @@
+<%- include('./layouts/head', { pageTitle: 'Sign in', showNav: false }) %>
+<%
+  /* BACKEND: loginError must be generic ("Invalid email or password").
+     Never say which field was wrong. lastEmail is optional. */
+  const base = locals.adminBase || "";
+%>
+<div class="mx-auto mt-16 max-w-sm rounded-xl border border-gray-200 bg-white p-8">
+  <h1 class="section-title text-2xl">Sign in</h1>
+  <form method="post" action="<%= base %>/login" class="mt-6 space-y-4">
+    <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>" />
+
+    <div>
+      <label class="label" for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required
+             value="<%= locals.lastEmail || '' %>" class="field" />
+    </div>
+
+    <div>
+      <label class="label" for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required class="field" />
+    </div>
+
+    <% if (locals.loginError) { %>
+      <p role="alert" class="error-text"><%= locals.loginError %></p>
+    <% } %>
+
+    <button type="submit" class="btn-primary w-full">Sign in</button>
+  </form>
+</div>
+<%- include('./layouts/foot') %>

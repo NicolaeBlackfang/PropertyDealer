@@ -60,3 +60,58 @@ Search the frontend for the marker `BACKEND:`. Each marker says what data is nee
 - Frontend does not hold secrets. All secrets live in backend `.env`.
 - Don't rename view variables without updating this file.
 - Don't add inline styles. Use Tailwind classes or `input.css` components.
+## 8. Admin frontend contract
+
+The admin templates are in `frontend/views/admin/`. The backend mounts them behind `/${ADMIN_PATH}` and must add login, sessions, CSRF, and file handling. The templates contain no secrets and no auth logic.
+
+### Locals every admin page needs
+| Variable | Purpose |
+|---|---|
+| `adminBase` | `"/" + ADMIN_PATH`. All admin links and form actions use it. |
+| `currentPath` | Highlights the active nav item. |
+| `csrfToken` | Put in every form as `_csrf`. Required on all POST routes. |
+| `flash` (optional) | `{ type: "success" \| "error", text }` shown at the top. |
+| `showNav` | Set `false` on the login page only. |
+
+### Routes
+| Method | Path | Template | Notes |
+|---|---|---|---|
+| GET | `${base}/login` | `login.ejs` | Pass `lastEmail` (optional) |
+| POST | `${base}/login` | none | Fields: `email`, `password`. On failure, re-render with generic `loginError`. Rate-limit this route |
+| POST | `${base}/logout` | none | Destroy session, redirect to login |
+| GET | `${base}/listings` | `listings/index.ejs` | `properties[]` |
+| GET | `${base}/listings/new` | `listings/form.ejs` | No `property`. `formAction = base + "/listings"` |
+| POST | `${base}/listings` | none | Create. On validation error, re-render form with `errors` |
+| GET | `${base}/listings/:id/edit` | `listings/form.ejs` | Pass `property`, `formAction = base + "/listings/" + id + "/update"` |
+| POST | `${base}/listings/:id/update` | none | Update. The form posts as multipart |
+| POST | `${base}/listings/:id/delete` | none | Delete listing, images, and Cloudinary files |
+| GET | `${base}/inquiries` | `inquiries/index.ejs` | `inquiries[]` |
+| POST | `${base}/inquiries/:id/status` | none | Field: `status` (`new`, `contacted`, `closed`) |
+| GET | `${base}/settings` | `settings.ejs` | `settings` (same object as the public site) |
+| POST | `${base}/settings` | none | Fields: the names in `settings.ejs`. Services use `services[i][title]` and `services[i][description]` |
+
+### Listing form fields
+`title, type, purpose, price, location, areaSqft, bedrooms, bathrooms, description, mapEmbedUrl, status, featured` (checkbox, sent as `"1"` when checked).
+
+Photos:
+- `imageOrder`: comma-separated image ids in display order. Save this order, and the first id is the cover.
+- `removeImages`: comma-separated ids to delete.
+- `alt[<id>]`: alt text per existing image. Empty means use the property title.
+- `newImages`: new files (multiple). Process them after removals, and append them after the existing images.
+
+### Error handling
+- Field errors go in `errors` keyed by field name (for example `errors.title`). Use the same keys as the form field names.
+- Login errors must be generic. Never say whether the email or the password was wrong.
+- Show `flash` for success messages, such as "Listing saved".
+
+### Client-side behaviors (admin.js)
+- `data-confirm` on a form asks for confirmation before submit (used for delete).
+- `data-autosubmit` on a select submits the form on change (used for inquiry status).
+- Photo reordering and service rows are Alpine components, so they work without extra backend code.
+
+### Checking the templates
+The preview does not serve admin routes. To check that the templates compile, run this from the project root:
+
+node -e "const ejs=require('ejs'),fs=require('fs'),cp=require('child_process');for(const f of cp.execSync('find frontend/views/admin -name \"*.ejs\"').toString().trim().split('\n')){ejs.compile(fs.readFileSync(f,'utf8'),{filename:f});console.log('OK',f)}"
+
+The backend developer should render each page with sample data to check the layout.
